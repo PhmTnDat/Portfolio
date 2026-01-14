@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phạm Tấn Đạt | AI Creative Studio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CẤU HÌNH MÀU SẮC (THEME) --- */
+        :root {
+            /* MẶC ĐỊNH LÀ DARK MODE */
+            --bg-body: #030005; 
+            --primary: #ededed; 
+            --accent: #ff2a2a;        
+            --glass-bg: rgba(20, 5, 5, 0.6); 
+            --glass-border: 1px solid rgba(255, 100, 100, 0.15); 
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6); 
+            --glass-blur: blur(20px); 
+            --input-bg: rgba(30, 10, 10, 0.6);
+            --input-text: #ffffff;
+            --tech-font: 'Space Grotesk', sans-serif;
+            --body-font: 'Quicksand', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            
+            /* Màu cho hiệu ứng Liquid Background (Dark) */
+            --blob-color-1: rgba(255, 42, 42, 0.3);
+            --blob-color-2: rgba(100, 0, 255, 0.2);
+            --blob-color-3: rgba(255, 100, 0, 0.2);
+        }
+
+        body.light-mode {
+            /* CẤU HÌNH LIGHT MODE */
+            --bg-body: #f4f4f0;      
+            --primary: #0e0e0e;      
+            --accent: #d00000;      
+            --glass-bg: rgba(255, 255, 255, 0.75); 
+            --glass-border: 1px solid rgba(0, 0, 0, 0.05); 
+            --glass-shadow: 0 8px 32px 0 rgba(100, 100, 100, 0.1); 
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --input-text: #333333;
+
+            /* Màu cho hiệu ứng Liquid Background (Light) */
+            --blob-color-1: rgba(255, 100, 100, 0.4);
+            --blob-color-2: rgba(100, 200, 255, 0.4);
+            --blob-color-3: rgba(255, 200, 100, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--body-font);
+            line-height: 1.6;
+            color: var(--primary);
+            background-color: var(--bg-body);
+            overflow-x: hidden;
+            font-size: 16px;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        h1, h2, h3, h4, .logo, .nav-link, .filter-btn {
+            font-family: var(--tech-font);
+        }
+
+        /* --- BACKGROUND LAYERS --- */
+        
+        /* 1. Pixel Stars */
+        #pixel-space-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+            image-rendering: pixelated; 
+        }
+
+        /* 2. Liquid Glass Background */
+        .liquid-background {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px); /* Độ nhòe lớn tạo cảm giác chất lỏng */
+            opacity: 0.6;
+            animation: moveBlob 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .blob-1 {
+            top: -10%; left: -10%; width: 50vw; height: 50vw;
+            background: var(--blob-color-1);
+            animation-duration: 25s;
+        }
+        .blob-2 {
+            bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+            background: var(--blob-color-2);
+            animation-duration: 30s;
+            animation-delay: -5s;
+        }
+        .blob-3 {
+            top: 40%; left: 30%; width: 40vw; height: 40vw;
+            background: var(--blob-color-3);
+            animation-duration: 20s;
+            animation-delay: -10s;
+        }
+
+        @keyframes moveBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+
+        /* --- UTILITIES --- */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 20px;
+        }
+        
+        .ai-decoration {
+            font-family: 'Courier New', monospace;
+            font-size: 0.7rem;
+            opacity: 0.5;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed; width: 100%; top: 0; left: 0;
+            z-index: 1000; padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.01); /* Trong suốt hoàn toàn lúc đầu */
+            transition: var(--transition);
+        }
+        
+        header.scrolled {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-bottom: var(--glass-border);
+            padding: 15px 50px;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary); letter-spacing: -1px; }
+        .logo span { color: var(--accent); }
+
+        nav ul { display: flex; gap: 3rem; align-items: center; list-style: none;}
+        nav a { 
+            font-weight: 500; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;
+            position: relative; transition: var(--transition); color: var(--primary);
+        }
+        nav a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0%; height: 1px;
+            background: var(--accent); transition: var(--transition);
+        }
+        nav a:hover::after { width: 100%; }
+
+        .theme-toggle-btn { cursor: pointer; font-size: 1.2rem; color: var(--primary); transition: var(--transition); }
+        .theme-toggle-btn:hover { color: var(--accent); transform: rotate(180deg); }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 90vh; display: flex; flex-direction: column; justify-content: center;
+            padding: 0 50px; position: relative;
+            padding-top: 80px;
+        }
+        
+        .hero-label {
+            display: inline-block; padding: 5px 15px; border: 1px solid var(--accent);
+            color: var(--accent); border-radius: 50px; font-size: 0.8rem; font-weight: 600;
+            margin-bottom: 20px; width: fit-content;
+            background: rgba(255, 42, 42, 0.1);
+        }
+
+        .hero h1 {
+            font-size: 6vw; /* Chữ cực lớn */
+            line-height: 1; margin-bottom: 1.5rem; font-weight: 700;
+            letter-spacing: -3px; text-transform: uppercase;
+        }
+        
+        .hero h1 span.gradient-text {
+            background: linear-gradient(90deg, var(--accent), #ff8888);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.3rem; max-width: 600px; margin-bottom: 3rem; opacity: 0.8;
+            font-weight: 300;
+        }
+
+        .hero-stats {
+            display: flex; gap: 4rem; margin-top: 2rem;
+            border-top: 1px solid var(--glass-border); padding-top: 2rem;
+        }
+        .stat-item h3 { font-size: 2.5rem; font-weight: 700; color: var(--accent); }
+        .stat-item p { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+
+        /* --- INFINITE MARQUEE --- */
+        .marquee-container {
+            width: 100%; overflow: hidden; background: var(--accent); color: #fff;
+            padding: 15px 0; transform: rotate(-1deg) scale(1.02); margin-bottom: 4rem;
+        }
+        .marquee-content {
+            display: flex; gap: 3rem; animation: scrollLeft 20s linear infinite; white-space: nowrap;
+        }
+        .marquee-content span {
+            font-family: var(--tech-font); font-weight: 700; font-size: 1.2rem; text-transform: uppercase;
+            display: flex; align-items: center; gap: 10px;
+        }
+        @keyframes scrollLeft { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+        /* --- PORTFOLIO (GRID) --- */
+        .section { padding: 4rem 50px; }
+        .section-header { 
+            display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3rem;
+            flex-wrap: wrap; gap: 20px;
+        }
+        .section-title { font-size: 3rem; font-weight: 700; line-height: 1; letter-spacing: -1px;}
+        
+        /* Filter Bar */
+        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 8px 20px; border-radius: 50px; border: 1px solid var(--glass-border);
+            background: transparent; color: var(--primary); cursor: pointer;
+            transition: var(--transition); font-size: 0.9rem;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary); color: var(--bg-body); border-color: var(--primary);
+        }
+
+        /* --- GRID LAYOUT --- */
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px; 
+        }
+        
+        /* ITEM MẶC ĐỊNH (NGANG 4:3) */
+        .grid-item {
+            width: 100%; 
+            position: relative; 
+            border-radius: 15px; 
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+            aspect-ratio: 4/3; /* Mặc định ngang */
+        }
+
+        /* --- CHỈNH SỬA: POSTER CAO HƠN (DỌC 2:3) --- */
+        .grid-item.poster {
+            aspect-ratio: 2/3; /* Đổi thành dọc chuẩn Poster */
+        }
+
+        /* Chỉ con trỏ dạng pointer cho những item có class 'brand' (vì click được) */
+        .grid-item.brand { cursor: pointer; }
+        /* Các item khác trỏ chuột thường (tĩnh) */
+        .grid-item.poster, .grid-item.logo, .grid-item.packaging, .grid-item.video { cursor: default; }
+
+        .grid-item img, .grid-item video {
+            width: 100%; 
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .grid-info {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+            opacity: 0; transform: translateY(20px); transition: var(--transition);
+            color: white; 
+            pointer-events: none; 
+        }
+
+        .grid-item:hover img { transform: scale(1.05); }
+        .grid-item:hover .grid-info { opacity: 1; transform: translateY(0); }
+        
+        .grid-tag { 
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 5px; display: block; 
+        }
+        .grid-title { font-size: 1.2rem; font-weight: 600; font-family: var(--tech-font); }
+
+        /* --- ABOUT SECTION --- */
+        .about-layout {
+            display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 4rem; align-items: center;
+        }
+        .about-text h2 { font-size: 2.5rem; margin-bottom: 1.5rem; }
+        .tech-box {
+            padding: 2rem; border: 1px solid var(--accent); border-radius: 20px;
+            position: relative; margin-top: 2rem;
+        }
+        .tech-box::before {
+            content: 'AI_SYSTEM_OPTIMIZED'; position: absolute; top: -10px; left: 20px;
+            background: var(--bg-body); padding: 0 10px; color: var(--accent); font-size: 0.8rem;
+        }
+
+        /* --- CONTACT --- */
+        .contact-wrapper {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+        }
+        .contact-info h2 { font-size: 4rem; line-height: 1; margin-bottom: 2rem; }
+        .contact-form input, .contact-form textarea {
+            width: 100%; padding: 20px; background: transparent; border: none;
+            border-bottom: 1px solid var(--primary); margin-bottom: 20px;
+            color: var(--primary); font-family: var(--tech-font); font-size: 1.1rem;
+            transition: var(--transition);
+        }
+        .contact-form input:focus, .contact-form textarea:focus {
+            outline: none; border-bottom-color: var(--accent); padding-left: 10px;
+        }
+        .submit-btn {
+            padding: 15px 40px; background: var(--accent); color: white; border: none;
+            border-radius: 5px; font-weight: 700; cursor: pointer; font-size: 1rem;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 50px; text-align: center; border-top: 1px solid var(--glass-border);
+            font-size: 0.9rem; opacity: 0.6;
+        }
+
+        /* --- PROJECT DETAIL MODAL --- */
+        .project-modal {
+            display: none; 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            overflow-y: auto; 
+            padding: 50px 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .project-modal.open {
+            display: block;
+            opacity: 1;
+        }
+
+        .modal-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .close-modal-btn {
+            position: fixed; top: 30px; right: 30px;
+            font-size: 2rem; color: #fff; cursor: pointer;
+            z-index: 2001;
+            background: var(--accent);
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .close-modal-btn:hover { transform: scale(1.1) rotate(90deg); }
+
+        .vertical-gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        /* --- LIQUID GLASS CARD EFFECT (CARD TRONG MODAL) --- */
+        .liquid-card {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            background: transparent;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5); /* Bóng đổ sâu */
+            transform: translateZ(0); /* Kích hoạt tăng tốc phần cứng */
+            opacity: 0;
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        /* Lớp giả kính bóng loáng (Overlay) */
+        .liquid-card::after {
+            content: '';
+            position: absolute;
+            inset: 0; /* Full cover */
+            border-radius: 15px;
+            background: linear-gradient(
+                135deg, 
+                rgba(255, 255, 255, 0.25) 0%, 
+                rgba(255, 255, 255, 0.05) 40%, 
+                rgba(255, 255, 255, 0) 50%, 
+                rgba(255, 255, 255, 0.05) 60%, 
+                rgba(255, 255, 255, 0.25) 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.1); /* Glow bên trong */
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Hiệu ứng ánh sáng trượt qua (Sheen) */
+        .liquid-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -150%;
+            width: 100%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.6), transparent);
+            transform: skewX(-25deg);
+            z-index: 3;
+            transition: none;
+        }
+
+        .liquid-card:hover::before {
+            left: 150%;
+            transition: 0.8s ease-in-out; /* Tốc độ ánh sáng trượt */
+        }
+
+        .liquid-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); /* Hiệu ứng nảy nhẹ */
+        }
+
+        .liquid-card:hover img {
+            transform: scale(1.05); /* Zoom ảnh khi hover */
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; }
+            .hero h1 { font-size: 14vw; }
+            .hero-stats { flex-direction: column; gap: 1.5rem; }
+            .masonry-grid { grid-template-columns: 1fr; }
+            .about-layout, .contact-wrapper { grid-template-columns: 1fr; }
+            nav ul { display: none; }
+            .section { padding: 3rem 20px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="liquid-background">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    
+    <canvas id="pixel-space-bg"></canvas>
+
+    <header id="main-header">
+        <div class="logo">PD<span>.</span> <span style="font-size: 0.5em; opacity: 0.5; font-weight:300;">// STUDIO</span></div>
+        <nav>
+            <ul>
+                <li><a href="#work">Dự Án</a></li>
+                <li><a href="#about">Hồ Sơ</a></li>
+                <li><a href="#contact">Liên Hệ</a></li>
+                <li onclick="toggleTheme()" class="theme-toggle-btn"><i class="fas fa-sun" id="theme-icon"></i></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-label"><i class="fas fa-robot"></i> AI-Powered Design</div>
+        <h1>
+            Biến Ý Tưởng<br>
+            Thành <span class="gradient-text">Hiện Thực.</span>
+        </h1>
+        <p>Phạm Tấn Đạt — Graphic Designer kết hợp tư duy sáng tạo nguyên bản và công nghệ AI để tạo ra các giải pháp thương hiệu đột phá.</p>
+        
+        <div class="hero-stats">
+            <div class="stat-item">
+                <h3>1+</h3>
+                <p>Năm Kinh Nghiệm</p>
+            </div>
+            <div class="stat-item">
+                <h3>20+</h3>
+                <p>Dự Án Hoàn Thành</p>
+            </div>
+            <div class="stat-item">
+                <h3>100%</h3>
+                <p>Sự Hài Lòng</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span>BRANDING <i class="fas fa-star"></i></span>
+            <span>PACKAGING DESIGN <i class="fas fa-star"></i></span>
+            <span>LOGO IDENTITY <i class="fas fa-star"></i></span>
+            <span>VISUAL ART <i class="fas fa-star"></i></span>
+            <span>MARKETING ASSETS <i class="fas fa-star"></i></span>
+            <span>BRANDING <i class="fas fa-star"></i></span>
+            <span>PACKAGING DESIGN <i class="fas fa-star"></i></span>
+            <span>LOGO IDENTITY <i class="fas fa-star"></i></span>
+        </div>
+    </div>
+
+    <section id="work" class="section">
+        <div class="section-header">
+            <div>
+                <div class="ai-decoration">[DB_SELECTED_WORKS_2026]</div>
+                <h2 class="section-title">Dự Án Tiêu Biểu</h2>
+            </div>
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterSelection('poster')">Poster</button>
+                <button class="filter-btn" onclick="filterSelection('brand')">Branding</button>
+                <button class="filter-btn" onclick="filterSelection('packaging')">Packaging</button>
+                <button class="filter-btn" onclick="filterSelection('logo')">Logo</button>
+                <button class="filter-btn" onclick="filterSelection('video')">Edit Video</button>
+            </div>
+        </div>
+
+        <div class="masonry-grid" id="portfolio-grid">
+            
+            <div class="grid-item poster">
+                <img src="ảnh/pt1.png" alt="Poster 1">
+                <div class="grid-info"><span class="grid-tag">Poster</span><h3 class="grid-title">JUTU Coffee</h3></div>
+            </div>
+            <div class="grid-item poster">
+                <img src="ảnh/pt2.png" alt="Poster 2">
+                <div class="grid-info"><span class="grid-tag">Poster</span><h3 class="grid-title">JUTU Coffee</h3></div>
+            </div>
+            <div class="grid-item poster">
+                <img src="ảnh/pt7.png" alt="Poster 3">
+                <div class="grid-info"><span class="grid-tag">Poster</span><h3 class="grid-title">JUTU Coffee</h3></div>
+            </div>
+            <div class="grid-item poster">
+                <img src="ảnh/pt4.png" alt="Poster 4">
+                <div class="grid-info"><span class="grid-tag">Poster</span><h3 class="grid-title">Poster Phim</h3></div>
+            </div>
+            <div class="grid-item poster">
+                <img src="ảnh/pt5.png" alt="Poster 5">
+                <div class="grid-info"><span class="grid-tag">Poster</span><h3 class="grid-title">Poster Ca nhạc</h3></div>
+            </div>
+            <div class="grid-item poster">
+                <img src="ảnh/pt6.png" alt="Poster 6">
+                <div class="grid-info"><span class="grid-tag">Poster</span><h3 class="grid-title">Poster Phim</h3></div>
+            </div>
+
+            <div class="grid-item brand" onclick="openBrandingModal('project1')">
+                <img src="brand/kawfy-01.png" alt="Brand 1">
+                <div class="grid-info"><span class="grid-tag">Branding</span><h3 class="grid-title">Kawfy Coffee</h3></div>
+            </div>
+            <div class="grid-item brand" onclick="openBrandingModal('project2')">
+                <img src="brand/nv (7)z.png" alt="Brand 2">
+                <div class="grid-info"><span class="grid-tag">Branding</span><h3 class="grid-title">Nam Oil Identity</h3></div>
+            </div>
+            <div class="grid-item brand" onclick="openBrandingModal('project3')">
+                <img src="ảnh/3.jpg" alt="Brand 3">
+                <div class="grid-info"><span class="grid-tag">Branding</span><h3 class="grid-title">Street Racing</h3></div>
+            </div>
+            <div class="grid-item brand" onclick="openBrandingModal('project4')">
+                <img src="ảnh/4.jpg" alt="Brand 4">
+                <div class="grid-info"><span class="grid-tag">Branding</span><h3 class="grid-title">Tech Corp</h3></div>
+            </div>
+
+            <div class="grid-item video">
+                <video controls>
+                    <source src="ảnh/intro.mp4" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ thẻ video.
+                </video>
+                <div class="grid-info" style="pointer-events: none;">
+                    <span class="grid-tag">Video Editing</span>
+                    <h3 class="grid-title">Cinematic Trailer</h3>
+                </div>
+            </div>
+            <div class="grid-item video">
+                <video controls>
+                    <source src="ảnh/intro (1).mp4" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ thẻ video.
+                </video>
+                <div class="grid-info" style="pointer-events: none;">
+                    <span class="grid-tag">Video Editing</span>
+                    <h3 class="grid-title">Cinematic Trailer</h3>
+                </div>
+            </div>
+            <div class="grid-item video">
+                <video controls>
+                    <source src="ảnh/intro (2).mp4" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ thẻ video.
+                </video>
+                <div class="grid-info" style="pointer-events: none;">
+                    <span class="grid-tag">Video Editing</span>
+                    <h3 class="grid-title">Cinematic Trailer</h3>
+                </div>
+            </div>
+            <div class="grid-item video">
+                <video controls>
+                    <source src="ảnh/intro (3).mp4" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ thẻ video.
+                </video>
+                <div class="grid-info" style="pointer-events: none;">
+                    <span class="grid-tag">Video Editing</span>
+                    <h3 class="grid-title">Cinematic Trailer</h3>
+                </div>
+            </div>
+            <div class="grid-item video">
+                <video controls>
+                    <source src="ảnh/intro (4).mp4" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ thẻ video.
+                </video>
+                <div class="grid-info" style="pointer-events: none;">
+                    <span class="grid-tag">Video Editing</span>
+                    <h3 class="grid-title">Cinematic Trailer</h3>
+                </div>
+            </div>
+            <div class="grid-item video">
+                <video controls>
+                    <source src="ảnh/intro (5).mp4" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ thẻ video.
+                </video>
+                <div class="grid-info" style="pointer-events: none;">
+                    <span class="grid-tag">Video Editing</span>
+                    <h3 class="grid-title">Cinematic Trailer</h3>
+                </div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/7.jpg" alt="Pack 1">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Eco Pouch Design</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/8.jpg" alt="Pack 2">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Luxury Tea Box</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/9.jpg" alt="Pack 3">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Juice Can Series</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/10.jpg" alt="Pack 4">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Soap Wrapper</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/10.jpg" alt="Pack 5">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Soap Wrapper</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/10.jpg" alt="Pack 6">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Soap Wrapper</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/10.jpg" alt="Pack 7">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Soap Wrapper</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/10.jpg" alt="Pack 8">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Soap Wrapper</h3></div>
+            </div>
+            <div class="grid-item packaging">
+                <img src="ảnh/10.jpg" alt="Pack 9">
+                <div class="grid-info"><span class="grid-tag">Packaging</span><h3 class="grid-title">Soap Wrapper</h3></div>
+            </div>
+
+            <div class="grid-item logo">
+                <img src="ảnh/1.jpg" alt="Logo 1">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Vận Tải Nhâm Cao</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/2.jpg" alt="Logo 2">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Billiards Quách Siêu</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/3.jpg" alt="Logo 3">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">ARV Technology</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/4.jpg" alt="Logo 4">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">CT Audio</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/5.jpg" alt="Logo 5">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">DucPhong Auto</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/6.jpg" alt="Logo 6">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">The Gangster Empire</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/7.jpg" alt="Logo 7">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Sun Laundary</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/8.jpg" alt="Logo 8">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Sweet Chill Ice Cream</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/9.jpg" alt="Logo 9">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Trần Mộc Spa</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/10.png" alt="Logo 10">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Sofe Coffee</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/11.png" alt="Logo 11">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Hunex</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/12.png" alt="Logo 12">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">An Thịnh</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/13.png" alt="Logo 13">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">EFA Education</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/14.png" alt="Logo 14">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Bảo Sơn</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/15.png" alt="Logo 15">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Y Dược</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/16.png" alt="Logo 16">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Sialight</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/17.png" alt="Logo 17">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Only Spa</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/18.png" alt="Logo 18">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Tân Phú Construction</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/19.png" alt="Logo 19">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Sắt Mộc Trường Sa</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/20.png" alt="Logo 20">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Chí Thiện Store</h3></div>
+            </div>
+            <div class="grid-item logo">
+                <img src="ảnh/21.png" alt="Logo 21">
+                <div class="grid-info"><span class="grid-tag">Logo</span><h3 class="grid-title">Mộc Chi Store</h3></div>
+            </div>
+        </div>
+    </section>
+
+    <div id="projectModal" class="project-modal">
+        <div class="close-modal-btn" onclick="closeBrandingModal()">&times;</div>
+        <div class="modal-content">
+            <h2 style="color:white; text-align:center; margin-bottom:20px; font-family:var(--tech-font)">CHI TIẾT DỰ ÁN</h2>
+            <div class="vertical-gallery" id="galleryContainer">
+                </div>
+        </div>
+    </div>
+
+    <section id="about" class="section glass-panel" style="margin: 0 50px;">
+        <div class="about-layout">
+            <div class="about-text">
+                <div class="ai-decoration">// USER_PROFILE: DAMAXZ</div>
+                <h2>Phạm Tấn Đạt</h2>
+                <p>Tôi tin rằng một thiết kế tốt không chỉ cần đẹp, mà còn phải "thông minh". Tôi kết hợp tư duy thẩm mỹ cổ điển với sức mạnh của AI để tối ưu hóa quy trình và tạo ra những sản phẩm có chiều sâu.</p>
+                <div class="tech-box">
+                    <p style="font-family: monospace; font-size: 0.9rem;">
+                        > Skillset loading...<br>
+                        [####################] 100% Photoshop<br>
+                        [##################--] 90% Illustrator<br>
+                        [####################] 100% AI Promting<br>
+                        > Status: Ready to work
+                    </p>
+                </div>
+            </div>
+            <div class="about-img">
+                <img src="ảnh/damaxz.png" style="border-radius: 20px; width: 100%; box-shadow: -20px 20px 0 var(--accent);" alt="Portrait">
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <div class="contact-wrapper">
+            <div class="contact-info">
+                <h2>Cùng Tạo Ra<br>Điều Khác Biệt.</h2>
+                <p>Bạn có ý tưởng? Tôi có công cụ và kỹ năng.</p>
+                <br>
+                <p><i class="fas fa-envelope"></i> example@email.com</p>
+                <p><i class="fas fa-phone"></i> +84 000 000 000</p>
+            </div>
+            <div class="contact-form">
+                <form action="https://formspree.io/f/xqeekyqy" method="POST">
+                    <input type="text" name="name" placeholder="Tên của bạn *" required>
+                    <input type="email" name="email" placeholder="Email liên hệ *" required>
+                    <textarea rows="4" name="message" placeholder="Nói cho tôi về dự án của bạn..."></textarea>
+                    <button type="submit" class="submit-btn">Gửi Tin Nhắn <i class="fas fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="ai-decoration" style="margin-bottom: 10px;">SYSTEM SHUTDOWN SEQUENCE INITIATED...</div>
+        <p>&copy; 2026 Phạm Tấn Đạt. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // --- 1. THEME LOGIC ---
+        // Đặt mặc định là false (tức là Dark Mode)
+        let isLightMode = false;
+        const themeIcon = document.getElementById('theme-icon');
+
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            document.body.classList.toggle('light-mode');
+            // Logic icon: Nếu LightMode = true thì hiện trăng (để về tối), ngược lại hiện trời (để về sáng)
+            themeIcon.className = isLightMode ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        // --- 2. HEADER SCROLL EFFECT ---
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('main-header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // --- 3. FILTER LOGIC ---
+        function filterSelection(category) {
+            const items = document.getElementsByClassName('grid-item');
+            const btns = document.getElementsByClassName('filter-btn');
+            
+            // Xử lý nút active
+            for (let btn of btns) {
+                btn.classList.remove('active');
+                let btnCategory = btn.getAttribute('onclick').split("'")[1]; 
+                if (btnCategory === category) {
+                    btn.classList.add('active');
+                }
+            }
+
+            // Xử lý hiển thị item
+            for (let item of items) {
+                item.style.display = 'none'; 
+                
+                // Hiển thị item nếu class trùng với category
+                if (item.classList.contains(category)) {
+                    item.style.display = 'block';
+                }
+            }
+        }
+        
+        // Mặc định load tab 'poster'
+        filterSelection('poster');
+
+        // --- 4. MODAL LOGIC (ĐA DỰ ÁN - MULTI PROJECT) ---
+        
+        // CẤU HÌNH ẢNH CHO TỪNG DỰ ÁN
+        const projectContent = {
+            'project1': [
+                "brand/kawfy-01.png", "brand/kawfy-02.png", "brand/kawfy-03.png", "brand/kawfy-04.png", "brand/kawfy-05.png",
+                "brand/kawfy-06.png", "brand/kawfy-07.png", "brand/kawfy-08.png", "brand/kawfy-09.png", "brand/kawfy-10.png"
+            ],
+            'project2': [
+                "brand/nv (6).png", "brand/nv (2).png", "brand/nv (3).png", "brand/nv (1).png", "brand/nv (4).png",
+                "brand/nv (5).png", "brand/banner trung thu-01.png", "brand/namoil_08.jpg", "brand/namoil_09.jpg", "brand/namoil_10.jpg"
+            ],
+            'project3': [
+                "brand/racing_01.jpg", "brand/racing_02.jpg", "brand/racing_03.jpg", "brand/racing_04.jpg", "brand/racing_05.jpg",
+                "brand/racing_06.jpg", "brand/racing_07.jpg", "brand/racing_08.jpg", "brand/racing_09.jpg", "brand/racing_10.jpg"
+            ],
+            'project4': [
+                "brand/tech_01.jpg", "brand/tech_02.jpg", "brand/tech_03.jpg", "brand/tech_04.jpg", "brand/tech_05.jpg",
+                "brand/tech_06.jpg", "brand/tech_07.jpg", "brand/tech_08.jpg", "brand/tech_09.jpg", "brand/tech_10.jpg"
+            ]
+        };
+
+        function openBrandingModal(projectId) {
+            const modal = document.getElementById('projectModal');
+            const gallery = document.getElementById('galleryContainer');
+            
+            // Lấy danh sách ảnh dựa trên projectId, nếu không tìm thấy thì dùng mảng rỗng
+            const images = projectContent[projectId] || [];
+
+            gallery.innerHTML = '';
+
+            images.forEach((src, index) => {
+                // Tạo thẻ div bao bên ngoài để làm hiệu ứng kính lỏng
+                const card = document.createElement('div');
+                card.className = 'liquid-card'; 
+                card.style.animationDelay = `${index * 0.1}s`; // Hiệu ứng xuất hiện lần lượt
+
+                const img = document.createElement('img');
+                img.src = src; 
+                img.alt = `Project Detail ${index + 1}`;
+                
+                // Xử lý nếu ảnh lỗi (để tránh khung hình xấu)
+                img.onerror = function() {
+                    this.style.display = 'none';
+                };
+
+                card.appendChild(img);
+                gallery.appendChild(card);
+            });
+
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closeBrandingModal() {
+            const modal = document.getElementById('projectModal');
+            modal.classList.remove('open');
+            document.body.style.overflow = 'auto'; 
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('projectModal');
+            if (event.target == modal) {
+                closeBrandingModal();
+            }
+        }
+
+        // --- 5. PIXEL SPACE BACKGROUND ---
+        const canvas = document.getElementById('pixel-space-bg');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            initStars();
+        }
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2;
+                this.speed = Math.random() * 0.5;
+                this.color = isLightMode ? '#333' : '#fff'; 
+            }
+            update() {
+                this.y -= this.speed;
+                if (this.y < 0) this.y = height;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initStars() {
+            stars = [];
+            for(let i=0; i<100; i++) stars.push(new Star());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            let currentColor = document.body.classList.contains('light-mode') ? '#333' : '#fff';
+            
+            stars.forEach(star => {
+                star.color = currentColor;
+                star.update();
+                star.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+    </script>
+</body>
+</html>
